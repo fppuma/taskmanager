@@ -16,6 +16,7 @@ import java.util.List;
 public class TaskServiceImpl implements TaskService {
 
     private final TaskRepository taskRepository;
+    private final TaskStatusTransitionValidator statusTransitionValidator;
 
     @Override
     public List<TaskResponse> getAllTasks() {
@@ -42,6 +43,7 @@ public class TaskServiceImpl implements TaskService {
     @Override
     public TaskResponse updateTaskStatus(Long id, TaskStatusUpdateDto dto) {
         Task task = findOrThrow(id);
+        statusTransitionValidator.validate(task, dto.getStatus());
         task.setStatus(dto.getStatus());
         return toResponse(taskRepository.save(task));
     }

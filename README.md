@@ -53,6 +53,8 @@ The application starts on `http://localhost:8080`.
 | `status` | Enum | `PENDING`, `IN_PROGRESS`, `DONE` |
 | `createdAt` | LocalDateTime | Auto-generated |
 
+> **Note:** A task with status `DONE` cannot be updated. Attempting to do so returns `422 Unprocessable Entity`. Create a new task instead.
+
 ## Usage Examples
 
 **Create a task**
