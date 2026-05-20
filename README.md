@@ -31,6 +31,14 @@ mvn clean install
 mvn test
 ```
 
+### Mutation Testing
+
+```bash
+mvn test-compile org.pitest:pitest-maven:mutationCoverage
+```
+
+Report generated at `target/pit-reports/`.
+
 The application starts on `http://localhost:8080`.
 
 ## API Endpoints
