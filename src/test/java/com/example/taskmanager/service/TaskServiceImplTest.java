@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -153,19 +154,15 @@ class TaskServiceImplTest {
             TaskStatusUpdateDto dto = new TaskStatusUpdateDto();
             dto.setStatus(TaskStatus.IN_PROGRESS);
 
-            Task updated = Task.builder()
-                    .id(1L)
-                    .title("Test task")
-                    .status(TaskStatus.IN_PROGRESS)
-                    .createdAt(task.getCreatedAt())
-                    .build();
-
             when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
             doNothing().when(statusTransitionValidator).validate(task, TaskStatus.IN_PROGRESS);
-            when(taskRepository.save(task)).thenReturn(updated);
+            when(taskRepository.save(any(Task.class))).thenAnswer(inv -> inv.getArgument(0));
 
             TaskResponse result = taskService.updateTaskStatus(1L, dto);
 
+            ArgumentCaptor<Task> captor = ArgumentCaptor.forClass(Task.class);
+            verify(taskRepository).save(captor.capture());
+            assertThat(captor.getValue().getStatus()).isEqualTo(TaskStatus.IN_PROGRESS);
             assertThat(result.getStatus()).isEqualTo(TaskStatus.IN_PROGRESS);
             verify(statusTransitionValidator).validate(task, TaskStatus.IN_PROGRESS);
         }
